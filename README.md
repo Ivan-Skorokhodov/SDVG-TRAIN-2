@@ -25,7 +25,7 @@ SDVG **0.7.1**, commit `81f32bc881fb202eccca82f9182756c19006e79c`, tree `a9851c9
 
 Требуются Linux, Git, Bash, bubblewrap с доступными пространствами имён, GNU time и Python 3.12+. Проверка выполнена на Ubuntu x86_64 с Python 3.14.4. Для закреплённого upstream SDVG могут требоваться права чтения. Для этого экземпляра уже подготовлены соседние каталоги `../saleor-sdvg-source`, `../saleor-sdvg-reference-git`, `../saleor-sdvg-engine`, `../saleor-sdvg-venv` и `../saleor-sdvg-wheels`.
 
-На другом хосте подготовьте два чистых checkout, каждый со своей `.git`, без Git alternates и дополнительных файлов. Для обновления основной checkout должен содержать оба коммита и историю между ними. Для локальной проверки здесь загружены оба коммита в shallow Git. Перед оценкой обновления оценщик фиксирует достаточность истории и проверяет `git merge-base --is-ancestor <reference> <primary>`. Для независимо закреплённых деревьев допустимо сравнение содержимого, а вывод о происхождении требует истории.
+На другом хосте подготовьте два чистых checkout, каждый со своей `.git`, без Git alternates и дополнительных файлов. Для обновления основной checkout должен содержать оба коммита и историю между ними. Для локальной проверки shallow-история основного checkout дополнена до подтверждённого родства срезов. Перед оценкой обновления оценщик фиксирует достаточность истории и проверяет `git merge-base --is-ancestor <reference> <primary>`. Для независимо закреплённых деревьев допустимо сравнение содержимого, а вывод о происхождении требует истории.
 
 ```bash
 export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null
@@ -48,7 +48,8 @@ python3 -m venv "$(realpath -m ../saleor-sdvg-venv)"
 ```
 
 ```bash
-scripts/run preflight ../saleor-sdvg-engine ../saleor-sdvg-venv
+scripts/run preflight ../saleor-sdvg-engine ../saleor-sdvg-venv \
+    ../saleor-sdvg-wheels/sdvg-0.7.1-py3-none-any.whl
 scripts/run smoke ../saleor-sdvg-engine ../saleor-sdvg-venv
 scripts/run snapshot ../saleor-sdvg-engine ../saleor-sdvg-venv ../saleor-sdvg-source ../saleor-sdvg-reference-git
 ```
@@ -68,10 +69,11 @@ python3 scripts/source.py verify primary ../saleor-export
 
 ```bash
 scripts/run graph ../saleor-sdvg-engine ../saleor-sdvg-venv \
-    ../saleor-sdvg-source ../saleor-sdvg-reference-git /path/to/public-freeze.json
+    ../saleor-sdvg-source ../saleor-sdvg-reference-git /path/to/public-freeze.json \
+    ../saleor-sdvg-wheels/sdvg-0.7.1-py3-none-any.whl
 ```
 
-Runner запускает структурный Python-анализ штатной командой `graph build` дважды с чистыми хранилищами, затем `graph load` и, по разрешённому плану, `graph update/query`. Флаг `--expect-commit` привязывает граф к checkout HEAD. Один и тот же `--ref snapshot` служит указателем версии графа. Синтетические компоненты, требования и mapping-файлы в команды не подаются. Код выхода 4 сохраняется как результат с неполным покрытием. Проверяйте содержимое envelope, диагностику и границы графа. Команды и журналы в `runs/` закрыты от VCS и запечатаны SHA-256. Сводные журналы подготовки находятся в [evidence](evidence/README.md).
+До запуска CLI runner сверяет SHA-256 переданного wheel с манифестом и побайтово проверяет установленный пакет SDVG в изолированной среде. Зависимости регистрируются в `packages.stdout` и сверяются оценщиком с утверждённым окружением. Runner запускает структурный Python-анализ штатной командой `graph build` дважды с чистыми хранилищами, затем `graph load` и, по разрешённому плану, `graph update/query`. Флаг `--expect-commit` привязывает граф к checkout HEAD. Один и тот же `--ref snapshot` служит указателем версии графа. Синтетические компоненты, требования и mapping-файлы в команды не подаются. Код выхода 4 сохраняется как результат с неполным покрытием. Проверяйте содержимое envelope, диагностику и границы графа. Команды и журналы в `runs/` закрыты от VCS и запечатаны SHA-256. Сводные журналы подготовки находятся в [evidence](evidence/README.md).
 
 Этот treatment даёт структурные наблюдения Python и анализ производного графа. Семантическое восстановление цепочки Django/GraphQL, разрешений, эффектов, продуктовых правил и конфликтов требует отдельного, воспроизводимого SDVG-механизма, подтверждённого до соответствующей оценки. Доступный structural treatment можно оценить по предварительно ограниченным стратам. Ручная карта оператора учитывается с отдельным происхождением.
 

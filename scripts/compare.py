@@ -10,10 +10,12 @@ def compare(left, right, key):
     a, b = [{record[key]: record for record in records} for records in (left, right)]
     union = a.keys() | b.keys()
     shared = a.keys() & b.keys()
+    unchanged = {i for i in shared if a[i] == b[i]}
     return {
         "added": sorted(b.keys() - a.keys()),
         "removed": sorted(a.keys() - b.keys()),
         "changed": sorted(i for i in shared if a[i] != b[i]),
+        "content_agreement": len(unchanged) / len(union) if union else None,
         "duplicates": [{i: n for i, n in sorted(rows.items()) if n > 1} for rows in counts],
         "intersection": len(shared),
         "union": len(union),

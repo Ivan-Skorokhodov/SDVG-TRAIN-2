@@ -4,8 +4,8 @@ umask 077
 lab=$(cd -- "$(dirname -- "$0")/.." && pwd)
 mode=${1:-}
 case "$mode:$#" in
-    preflight:3|smoke:3|snapshot:5|graph:6) ;;
-    *) echo 'Usage: scripts/run preflight|smoke ENGINE_SOURCE VENV, scripts/run snapshot ENGINE_SOURCE VENV PRIMARY_GIT REFERENCE_GIT, or scripts/run graph ENGINE_SOURCE VENV PRIMARY_GIT REFERENCE_GIT PUBLIC_FREEZE.json' >&2; exit 2 ;;
+    preflight:3|preflight:4|smoke:3|snapshot:5|graph:7) ;;
+    *) echo 'Usage: scripts/run preflight ENGINE_SOURCE VENV [WHEEL], scripts/run smoke ENGINE_SOURCE VENV, scripts/run snapshot ENGINE_SOURCE VENV PRIMARY_GIT REFERENCE_GIT, or scripts/run graph ENGINE_SOURCE VENV PRIMARY_GIT REFERENCE_GIT PUBLIC_FREEZE.json WHEEL' >&2; exit 2 ;;
 esac
 engine=$(realpath -e -- "$2")
 venv=$(realpath -e -- "$3")
@@ -55,7 +55,7 @@ box=(bwrap --unshare-all --die-with-parent --clearenv
     --setenv HOME /tmp --setenv PATH /usr/bin:/bin
     --setenv LC_ALL C.UTF-8 --setenv GIT_CONFIG_NOSYSTEM 1
     --setenv GIT_CONFIG_GLOBAL /dev/null --setenv GIT_OPTIONAL_LOCKS 0
-    --setenv GIT_NO_REPLACE_OBJECTS 1 --setenv PYTHONNOUSERSITE 1)
+    --setenv GIT_NO_REPLACE_OBJECTS 1 --setenv PYTHONNOUSERSITE 1 --setenv PYTHONPYCACHEPREFIX /tmp/pycache)
 seconds=30
 invoke() {
     local name=$1 rc=0 limit=$seconds
@@ -75,6 +75,27 @@ invoke() {
     date -u +%FT%TZ > "$out/$name.finished"
     return "$rc"
 }
+if [[ "$mode" == graph ]]; then
+    cp -- "$6" "$out/public-freeze.json"
+    python3 "$lab/scripts/check-freeze.py" "$out/public-freeze.json" \
+        > "$out/freeze-checked.log" 2> "$out/freeze-checked.stderr" || {
+        cat "$out/freeze-checked.stderr" >&2
+        exit 2
+    }
+    read -r seconds total_seconds drift < "$out/freeze-checked.log"
+    deadline=$((SECONDS + total_seconds))
+    wheel_arg=$7
+fi
+if [[ "$mode" == preflight && $# == 4 ]]; then
+    wheel_arg=$4
+fi
+if [[ -v wheel_arg ]]; then
+    wheel=$(realpath -e -- "$wheel_arg")
+    box+=(--ro-bind "$wheel" /sdvg.whl
+          --ro-bind "$lab/scripts/verify-install.py" /verify-install.py)
+    invoke verify-install "$venv/bin/python" -B /verify-install.py \
+        /sdvg.whl "$(pin sdvg local_wheel_sha256)"
+fi
 cli=("$venv/bin/python" -m sdvg.cli)
 invoke sandbox /usr/bin/test ! -e /home/"${USER:-operator}"/.ssh
 invoke network /usr/bin/cat /proc/net/dev
@@ -91,8 +112,8 @@ done
 if [[ "$mode" == preflight ]]; then
     exit 0
 fi
-drift=true
 if [[ "$mode" == smoke ]]; then
+    drift=true
     source="$out/fixture-primary"
     older="$out/fixture-reference"
     git init -q "$source"
@@ -111,16 +132,6 @@ if [[ "$mode" == smoke ]]; then
 else
     source=$(realpath -e -- "$4")
     older=$(realpath -e -- "$5")
-    if [[ "$mode" == graph ]]; then
-        cp -- "$6" "$out/public-freeze.json"
-        python3 "$lab/scripts/check-freeze.py" "$out/public-freeze.json" \
-            > "$out/freeze-checked.log" 2> "$out/freeze-checked.stderr" || {
-            cat "$out/freeze-checked.stderr" >&2
-            exit 2
-        }
-        read -r seconds total_seconds drift < "$out/freeze-checked.log"
-        deadline=$((SECONDS + total_seconds))
-    fi
     reference=$(pin reference commit)
     primary=$(pin primary commit)
     if [[ "$mode" == graph && "$drift" == true ]]; then
