@@ -1,0 +1,14 @@
+{
+  "status": "TEMPLATE",
+  "evaluator": null,
+  "owner": null,
+  "frozen_at_utc": null,
+  "manifest_sha256": null,
+  "private_receipt": null,
+  "private_sha256": null,
+  "isolation_receipt": null,
+  "runtime_receipt": null,
+  "vertical": {"scenario": null, "in_scope": [], "out_of_scope": []},
+  "budget": {"command_wall_s": null, "total_wall_s": null, "cpu_cores": null, "ram_mib": null, "disk_mib": null, "operator_min": null, "reviewer_min": null, "cost_max": 0},
+  "drift_enabled": false
+}

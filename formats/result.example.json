@@ -1,0 +1,17 @@
+{
+  "run_id": null,
+  "snapshot": {"upstream": null, "commit": null, "tree": null},
+  "scope": null,
+  "origins": ["SDVG_RAW", "OPERATOR_SYNTHESIS"],
+  "anchors": [],
+  "project_map": {"nodes": [], "edges": []},
+  "vertical_map": {"nodes": [], "edges": []},
+  "candidate_rules": [],
+  "conflicts": [],
+  "unknowns": [],
+  "external_trace_links": [],
+  "repeatability": {"run_ids": [], "canonicalization": null, "added": [], "removed": [], "changed": [], "duplicates": []},
+  "freshness": {"baseline_run": null, "updated_run": null, "changed_anchor_ids": [], "resolution_changes": [], "gaps": []},
+  "economics": {"cache": null, "wall_s": null, "cpu_s": null, "peak_rss_kib": null, "disk_bytes": null, "setup_min": null, "operator_min": null, "reviewer_min": null, "evaluator_min": null, "manual_corrections": null, "input_tokens": null, "output_tokens": null, "reasoning_tokens": null, "cached_tokens": null, "provider_cost": null},
+  "readiness": "RESEARCH_ONLY"
+}

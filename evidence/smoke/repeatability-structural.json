@@ -1,0 +1,32 @@
+{
+  "commit": "90fbd3b9cd05aca515249359be0ae4ffac08c2a8",
+  "tree": "489cd10598f399f60410d0c8b66f81c6b03a7b44",
+  "state_digests": [
+    "sha256:e972a2d7460e478fefded9f5130881e45d612a5cfeaa9563db8474ed51cac797",
+    "sha256:e972a2d7460e478fefded9f5130881e45d612a5cfeaa9563db8474ed51cac797"
+  ],
+  "nodes": {
+    "added": [],
+    "removed": [],
+    "changed": [],
+    "duplicates": [
+      {},
+      {}
+    ],
+    "intersection": 3,
+    "union": 3,
+    "jaccard": 1.0
+  },
+  "edges": {
+    "added": [],
+    "removed": [],
+    "changed": [],
+    "duplicates": [
+      {},
+      {}
+    ],
+    "intersection": 2,
+    "union": 2,
+    "jaccard": 1.0
+  }
+}

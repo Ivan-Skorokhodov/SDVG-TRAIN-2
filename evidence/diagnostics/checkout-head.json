@@ -1,0 +1,25 @@
+{
+  "data": {
+    "diagnostic": {
+      "code": "SDVG-E-POLICY-003",
+      "message": "SNAPSHOT_MISMATCH: checkout HEAD does not equal the pinned commit",
+      "severity": "error"
+    },
+    "operation": "graph.build",
+    "production_trust_verdict": "NOT_VERIFIED",
+    "real_worker_dispatch_enabled": false
+  },
+  "findings": [
+    {
+      "code": "SDVG-E-POLICY-003",
+      "message": "SNAPSHOT_MISMATCH: checkout HEAD does not equal the pinned commit",
+      "severity": "error"
+    }
+  ],
+  "limitations": [
+    "graph.build produced no authoritative result; see the diagnostic code"
+  ],
+  "operation": "graph.build",
+  "schema_version": "sdvg.result-envelope/1.0.0",
+  "status": "blocked"
+}

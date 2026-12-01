@@ -1,0 +1,48 @@
+{
+  "upstream": "https://github.com/saleor/saleor",
+  "snapshots": {
+    "primary": {
+      "tag": "3.22.77",
+      "commit": "af251f8bfa4bbda590854df0939a93cf27b250e8",
+      "tree": "79b5189ef88b997c698c0abf855cf1ef906fbf25",
+      "files": 4540,
+      "bytes": 58387825,
+      "license_blob": "715b42cd6fe5d7073984ff7004b49dc8304adbcc"
+    },
+    "reference": {
+      "tag": "3.22.76",
+      "commit": "23ad375557cce743d89228e5ea5d02bae8364fda",
+      "tree": "93ee2426ca1cc979cee1f1fe312fdccfb6aef2b3",
+      "files": 4537,
+      "bytes": 58385986,
+      "license_blob": "715b42cd6fe5d7073984ff7004b49dc8304adbcc"
+    }
+  },
+  "license": "BSD-3-Clause",
+  "scope": {
+    "overview": "Все файлы выбранного Git tree, включая встроенные схемы, документацию и тесты",
+    "external": "Внешняя документация без отдельного пина, Dashboard, Storefront, приложения, сервисы, окружение и данные инсталляций исключены",
+    "vertical_proposal": "Резервирование запасов и переход заказа при завершении checkout",
+    "vertical_status": "PROPOSED",
+    "constraints": [
+      "STATIC_READ_ONLY",
+      "NO_SALEOR_EXECUTION",
+      "OFFLINE_SDVG",
+      "NO_UPSTREAM_WRITES"
+    ]
+  },
+  "sdvg": {
+    "upstream": "https://github.com/Davidmasle/sdvg",
+    "commit": "81f32bc881fb202eccca82f9182756c19006e79c",
+    "tree": "a9851c9ad7b254d4e6deb0fa204f8f7bae172726",
+    "version": "0.7.1",
+    "status": "LOCAL_CLI_VERIFIED_PENDING_EVALUATOR_FREEZE",
+    "uv_lock_sha256": "a40938ad45520d6439326209cd8dd8a76e60b562cf995dd747262028f32e6ef2",
+    "local_wheel_sha256": "52f87065e8d9bd12ee6177263fe95c9f2379a8c78844a4398de2ac3c254a24c3"
+  },
+  "scored_run": "NOT_RUN",
+  "rules_status": "DRAFT_ONLY/REVIEW_REQUIRED",
+  "license_path": "LICENSE",
+  "license_sha256": "70e2aa4451206e213dc32078c07ca703c7c2b6e9a8e63803ee11db4deea7313b",
+  "semantic_discovery": "UNVERIFIED"
+}

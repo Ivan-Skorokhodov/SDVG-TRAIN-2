@@ -1,0 +1,5 @@
+cffi==2.1.1
+cryptography==46.0.7
+pip==25.1.1
+pycparser==3.12
+sdvg @ file:///home/skor/saleor-sdvg-wheels/sdvg-0.7.1-py3-none-any.whl#sha256=52f87065e8d9bd12ee6177263fe95c9f2379a8c78844a4398de2ac3c254a24c3

@@ -1,0 +1,52 @@
+{
+  "3.22.77": {
+    "suffixes": {
+      "": 9,
+      ".cfg": 1,
+      ".env": 2,
+      ".example": 1,
+      ".graphql": 1,
+      ".html": 23,
+      ".jpg": 5,
+      ".json": 25,
+      ".lock": 1,
+      ".md": 12,
+      ".png": 60,
+      ".py": 4188,
+      ".sh": 2,
+      ".svg": 7,
+      ".toml": 1,
+      ".yaml": 175,
+      ".yml": 27
+    },
+    "python_in_test_paths": 1674,
+    "tracked_docs_md": 12,
+    "graphql_files": 1,
+    "gitlinks": 0
+  },
+  "3.22.76": {
+    "suffixes": {
+      "": 9,
+      ".cfg": 1,
+      ".env": 2,
+      ".example": 1,
+      ".graphql": 1,
+      ".html": 23,
+      ".jpg": 5,
+      ".json": 25,
+      ".lock": 1,
+      ".md": 12,
+      ".png": 60,
+      ".py": 4185,
+      ".sh": 2,
+      ".svg": 7,
+      ".toml": 1,
+      ".yaml": 175,
+      ".yml": 27
+    },
+    "python_in_test_paths": 1674,
+    "tracked_docs_md": 12,
+    "graphql_files": 1,
+    "gitlinks": 0
+  }
+}

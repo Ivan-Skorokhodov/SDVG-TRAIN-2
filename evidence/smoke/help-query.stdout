@@ -1,0 +1,28 @@
+usage: sdvg graph query [-h] [--store STORE] [--repo REPO]
+                        [--trust-store TRUST_STORE] [--version VERSION]
+                        [--from FROM_VERSION] [--to TO_VERSION]
+                        [--changed-path CHANGED_PATH]
+                        [--changed-requirement CHANGED_REQUIREMENT]
+                        [--max-depth MAX_DEPTH] [--max-nodes MAX_NODES]
+                        [--max-edges MAX_EDGES] [--max-paths MAX_PATHS]
+                        [--max-paths-per-finding MAX_PATHS_PER_FINDING]
+                        [--output OUTPUT]
+
+options:
+  -h, --help            show this help message and exit
+  --store STORE
+  --repo REPO
+  --trust-store TRUST_STORE
+  --version VERSION
+  --from FROM_VERSION
+  --to TO_VERSION
+  --changed-path CHANGED_PATH
+  --changed-requirement CHANGED_REQUIREMENT
+                        exact project:namespace:kind:ID@REV, or an unambiguous
+                        ID@REV
+  --max-depth MAX_DEPTH
+  --max-nodes MAX_NODES
+  --max-edges MAX_EDGES
+  --max-paths MAX_PATHS
+  --max-paths-per-finding MAX_PATHS_PER_FINDING
+  --output OUTPUT

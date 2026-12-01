@@ -1,0 +1,35 @@
+{
+  "sha": "23ad375557cce743d89228e5ea5d02bae8364fda",
+  "node_id": "C_kwDOAHyNm9oAKDIzYWQzNzU1NTdjY2U3NDNkODkyMjhlNWVhNWQwMmJhZTgzNjRmZGE",
+  "url": "https://api.github.com/repos/saleor/saleor/git/commits/23ad375557cce743d89228e5ea5d02bae8364fda",
+  "html_url": "https://github.com/saleor/saleor/commit/23ad375557cce743d89228e5ea5d02bae8364fda",
+  "author": {
+    "name": "Mikolaj Stempniewicz",
+    "email": "mikolaj@stempniewicz.net",
+    "date": "2026-10-28T13:25:05Z"
+  },
+  "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2026-10-28T13:25:05Z"
+  },
+  "tree": {
+    "sha": "93ee2426ca1cc979cee1f1fe312fdccfb6aef2b3",
+    "url": "https://api.github.com/repos/saleor/saleor/git/trees/93ee2426ca1cc979cee1f1fe312fdccfb6aef2b3"
+  },
+  "message": "Release 3.22.76 (#19972)",
+  "parents": [
+    {
+      "sha": "be01fede898352c71a6d0da0c102ffea97d35bd1",
+      "url": "https://api.github.com/repos/saleor/saleor/git/commits/be01fede898352c71a6d0da0c102ffea97d35bd1",
+      "html_url": "https://github.com/saleor/saleor/commit/be01fede898352c71a6d0da0c102ffea97d35bd1"
+    }
+  ],
+  "verification": {
+    "verified": true,
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq4fexCRC1aQ7uu5UhlAAA6tgQADdY5H6gXHMbHcjiW/q0hYxw\nZgs8NrVwok6diWIiHtqru0vjGmJ1Bm44NtgvI2ejVU9oZtMN6jwcNEdnblDkZ6wK\nIxQZ9LM79MHkbj5jwWCO70140CUaduT1TauLjQY4v+1QF3NEyMyH4lIfVSUCLaRu\nB1FD37PL+SwRlHrDarJhXWGWugmhpoQt1ki10857XKFA8KWm0yDC0/C33qK0Kku8\nwXatgT/MXEKaxlBTG/0+uEy9eFOChAczCHqNCNDubJWD2qm3afOf18yEmGUUhCvo\njc7YyguY7MEmiIUdEkLu6cQeFyn+sG2RBLaQ5f51fE82O+xKCHQYdJmGh5xMraqK\nqkQTheDw74dt8bKa4id+6bp6CESsQJ1CJvqEqJxdvrKjL0Fi96MVtkKoasbnQlwz\n4SIV3HhrlKbqLzzXs+QiRlcMh+uGNhAqCTVMnBaxBHCJfKaMyJEQNtv+qJB+5ZMg\nYQu59Wqk6ZWyKrmNqu2MD/3x9KP+bWwzR4KgYHLDxMtoJyiwJ8MMZSlG6E/ABPvO\nRD/+ZinGmISh1qxS5iPqTIDWJD+ua9JYrbXrTm7IE6gWC90z+eUTyo7x4ayYgb5G\nf2ZEAkN29rhDfShr5qR67yDlIzN/uYoCCXbWpR5NViJXphk7CSPYmdPsbcxHjR1N\nimhKV3FTtAdyivnSiFDz\n=xW5k\n-----END PGP SIGNATURE-----\n",
+    "payload": "tree 93ee2426ca1cc979cee1f1fe312fdccfb6aef2b3\nparent be01fede898352c71a6d0da0c102ffea97d35bd1\nauthor Mikolaj Stempniewicz <mikolaj@stempniewicz.net> 1793193905 +0100\ncommitter GitHub <noreply@github.com> 1793193905 +0100\n\nRelease 3.22.76 (#19972)",
+    "verified_at": "2026-10-28T13:25:05Z"
+  }
+}

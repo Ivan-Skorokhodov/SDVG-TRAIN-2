@@ -1,0 +1,35 @@
+{
+  "sha": "af251f8bfa4bbda590854df0939a93cf27b250e8",
+  "node_id": "C_kwDOAHyNm9oAKGFmMjUxZjhiZmE0YmJkYTU5MDg1NGRmMDkzOWE5M2NmMjdiMjUwZTg",
+  "url": "https://api.github.com/repos/saleor/saleor/git/commits/af251f8bfa4bbda590854df0939a93cf27b250e8",
+  "html_url": "https://github.com/saleor/saleor/commit/af251f8bfa4bbda590854df0939a93cf27b250e8",
+  "author": {
+    "name": "Mikail",
+    "email": "6186720+NyanKiyoshi@users.noreply.github.com",
+    "date": "2026-11-03T17:00:09Z"
+  },
+  "committer": {
+    "name": "GitHub",
+    "email": "noreply@github.com",
+    "date": "2026-11-03T17:00:09Z"
+  },
+  "tree": {
+    "sha": "79b5189ef88b997c698c0abf855cf1ef906fbf25",
+    "url": "https://api.github.com/repos/saleor/saleor/git/trees/79b5189ef88b997c698c0abf855cf1ef906fbf25"
+  },
+  "message": "release: 3.22.77 (#19993)",
+  "parents": [
+    {
+      "sha": "3d3ef7210640b125b2783f4d38ce04b05d70d645",
+      "url": "https://api.github.com/repos/saleor/saleor/git/commits/3d3ef7210640b125b2783f4d38ce04b05d70d645",
+      "html_url": "https://github.com/saleor/saleor/commit/3d3ef7210640b125b2783f4d38ce04b05d70d645"
+    }
+  ],
+  "verification": {
+    "verified": true,
+    "reason": "valid",
+    "signature": "-----BEGIN PGP SIGNATURE-----\n\nwsFcBAABCAAQBQJq6hMZCRC1aQ7uu5UhlAAAPdcQAFV2l8eh9lyjUBhXHTphFv9A\nl+6rFNCw3oI1IQM73g9OGdusF697TJ1qbUrZ/MkWAsjbULBKQMq9OvByzbZJ0ulh\n36JEuMUUsWG1rUDDN08cI12ionAYjxmR3tidHcy7VbW575PawJCt8sXMhxBqJeGY\nBx2PABRYnBiy71kJQQ7nSIKz3s2ydkQle79ZFKO9AXg+/d9v8Foa/TsZUE90QMHT\nmkDxymQH++CRZnrdnZlbEOzH7xj3NXF5wcF79R2B4mK0gGbEpmurqyUkEPL/6xk4\nBl4m3dm2HDBGczRfP31xm+kGC6UFTCABxDRQVZuW2IHZ5QCjOnqSLx21QvwG5jAa\nicVFAeBFoTlWoA0jTAZo2xsLDiIaGkXPAsqAgUj0+ElU+8L+HdEURC7sk6vuL7Jl\nXSQa6xM3YWdCPRBOoWvEZT9LDb04MGWRAbarrTVzkhmoN4+aToamKNZSHAvxL5mU\nSnMc9etceKRu+Ve2XNs6KRfUboU6cjVda2j5YuIgGZsZ3nNRQFd/eSsD6iZfdPud\nYNql9xDkJ+dCvTpXQIWSKNLXtOdz0z9UVsU63WsZ1jCgP6RA9wDj04JNIIM6rSrN\npTj2+MwhSkLBwDqIWZsyWU3+iMm+uWLku2jG+/F/nJnY3HadMOwhjWqBm79k4DeL\nf8REMEg3d8csHg2CQE60\n=Z8JH\n-----END PGP SIGNATURE-----\n",
+    "payload": "tree 79b5189ef88b997c698c0abf855cf1ef906fbf25\nparent 3d3ef7210640b125b2783f4d38ce04b05d70d645\nauthor Mikail <6186720+NyanKiyoshi@users.noreply.github.com> 1793725209 +0100\ncommitter GitHub <noreply@github.com> 1793725209 +0100\n\nrelease: 3.22.77 (#19993)",
+    "verified_at": "2026-11-03T17:00:10Z"
+  }
+}

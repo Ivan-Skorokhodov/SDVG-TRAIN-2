@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "/home/skor/saleor-sdvg-lab/scripts/source.py", line 104, in <module>
+    main()
+    ~~~~^^
+  File "/home/skor/saleor-sdvg-lab/scripts/source.py", line 93, in main
+    materialize(directory, pin, args.archive)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/skor/saleor-sdvg-lab/scripts/source.py", line 76, in materialize
+    verify(extracted, pin)
+    ~~~~~~^^^^^^^^^^^^^^^^
+  File "/home/skor/saleor-sdvg-lab/scripts/source.py", line 55, in verify
+    tree, files = inventory(directory)
+                  ~~~~~~~~~^^^^^^^^^^^
+  File "/home/skor/saleor-sdvg-lab/scripts/source.py", line 51, in inventory
+    return walk(root).hex(), files
+           ~~~~^^^^^^
+  File "/home/skor/saleor-sdvg-lab/scripts/source.py", line 26, in walk
+    for path in directory.iterdir():
+                ~~~~~~~~~~~~~~~~~^^
+  File "/usr/lib/python3.14/pathlib/__init__.py", line 837, in iterdir
+    with os.scandir(root_dir) as scandir_it:
+         ~~~~~~~~~~^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/skor/tmpr8r2px5i/saleor-23ad375557cce743d89228e5ea5d02bae8364fda'
+real 1.41
+user 0.87
+sys 0.53

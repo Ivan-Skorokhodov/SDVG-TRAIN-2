@@ -1,0 +1,208 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+lab=$(cd -- "$(dirname -- "$0")/.." && pwd)
+mode=${1:-}
+case "$mode:$#" in
+    preflight:3|smoke:3|snapshot:5|graph:6) ;;
+    *) echo 'Usage: scripts/run preflight|smoke ENGINE_SOURCE VENV, scripts/run snapshot ENGINE_SOURCE VENV PRIMARY_GIT REFERENCE_GIT, or scripts/run graph ENGINE_SOURCE VENV PRIMARY_GIT REFERENCE_GIT PUBLIC_FREEZE.json' >&2; exit 2 ;;
+esac
+engine=$(realpath -e -- "$2")
+venv=$(realpath -e -- "$3")
+[[ -x "$venv/bin/python" && -x "$venv/bin/sdvg" ]]
+[[ "$engine" != / && "$venv" != / && "$engine" != "$HOME" && "$venv" != "$HOME" ]]
+mkdir -p "$lab/runs"
+out=$(mktemp -d "$lab/runs/$mode.XXXXXXXX")
+printf '%s\n' "$out"
+seal() {
+    local rc=$?
+    printf '%s\n' "$rc" > "$out/exit-code"
+    python3 "$lab/scripts/ledger.py" "$out" > "$out/RUN_LEDGER.jsonl"
+    (cd "$out" && find . -type f ! -path './SHA256SUMS' -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS)
+}
+trap seal EXIT
+git_read() {
+    env -i PATH=/usr/bin:/bin LC_ALL=C.UTF-8 GIT_OPTIONAL_LOCKS=0 \
+        GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null \
+        git --no-replace-objects -c core.hooksPath=/dev/null -C "$1" "${@:2}"
+}
+pin() {
+    python3 - "$lab/manifest.json" "$1" "$2" <<'PY_PIN'
+import json, sys
+manifest = json.load(open(sys.argv[1]))
+section = sys.argv[2]
+pin = manifest["sdvg"] if section == "sdvg" else manifest["snapshots"][section]
+print(pin[sys.argv[3]])
+PY_PIN
+}
+expected=$(pin sdvg commit)
+{
+    date -u +%FT%TZ
+    uname -smr
+    git --version
+    bwrap --version
+    printf 'engine=%s\nvenv=%s\n' "$engine" "$venv"
+    git_read "$engine" rev-parse HEAD 'HEAD^{tree}'
+} > "$out/environment.log" 2>&1
+[[ "$(git_read "$engine" rev-parse HEAD)" == "$expected" ]]
+[[ "$(git_read "$engine" rev-parse 'HEAD^{tree}')" == "$(pin sdvg tree)" ]]
+[[ -z "$(git_read "$engine" status --porcelain --untracked-files=all)" ]]
+mkdir "$out/work"
+box=(bwrap --unshare-all --die-with-parent --clearenv
+    --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib
+    --symlink usr/lib64 /lib64 --dev /dev --proc /proc --tmpfs /tmp
+    --ro-bind "$venv" "$venv" --bind "$out/work" /out --chdir /out
+    --setenv HOME /tmp --setenv PATH /usr/bin:/bin
+    --setenv LC_ALL C.UTF-8 --setenv GIT_CONFIG_NOSYSTEM 1
+    --setenv GIT_CONFIG_GLOBAL /dev/null --setenv GIT_OPTIONAL_LOCKS 0
+    --setenv GIT_NO_REPLACE_OBJECTS 1 --setenv PYTHONNOUSERSITE 1)
+seconds=30
+invoke() {
+    local name=$1 rc=0 limit=$seconds
+    if [[ -v deadline ]]; then
+        local remaining=$((deadline - SECONDS))
+        (( remaining > 0 )) || return 124
+        (( remaining > limit )) || limit=$remaining
+    fi
+    shift
+    printf '%q ' timeout --kill-after=5 "$limit" "${box[@]}" "$@" > "$out/$name.command"
+    printf '\n' >> "$out/$name.command"
+    date -u +%FT%TZ > "$out/$name.started"
+    /usr/bin/time -f 'wall_s=%e\nuser_s=%U\nsystem_s=%S\npeak_rss_kib=%M' \
+        -o "$out/$name.time" timeout --kill-after=5 "$limit" "${box[@]}" "$@" \
+        > "$out/$name.stdout" 2> "$out/$name.stderr" || rc=$?
+    printf '%s\n' "$rc" > "$out/$name.exit"
+    date -u +%FT%TZ > "$out/$name.finished"
+    return "$rc"
+}
+cli=("$venv/bin/python" -m sdvg.cli)
+invoke sandbox /usr/bin/test ! -e /home/"${USER:-operator}"/.ssh
+invoke network /usr/bin/cat /proc/net/dev
+invoke packages "$venv/bin/python" -m pip freeze --all
+invoke version "${cli[@]}" version --json
+version=$(pin sdvg version)
+python3 - "$out/version.stdout" "$version" <<'PY'
+import json, sys
+assert json.load(open(sys.argv[1]))["data"]["version"] == sys.argv[2]
+PY
+for cmd in build load inspect update query; do
+    invoke "help-$cmd" "${cli[@]}" graph "$cmd" --help
+done
+if [[ "$mode" == preflight ]]; then
+    exit 0
+fi
+drift=true
+if [[ "$mode" == smoke ]]; then
+    source="$out/fixture-primary"
+    older="$out/fixture-reference"
+    git init -q "$source"
+    fixture_git=(git -C "$source" -c core.hooksPath=/dev/null -c commit.gpgsign=false
+        -c user.name=Calibration -c user.email=calibration@example.invalid)
+    printf 'def value():\n    return 1\n' > "$source/example.py"
+    "${fixture_git[@]}" add example.py
+    "${fixture_git[@]}" commit -qm base
+    reference=$(git_read "$source" rev-parse HEAD)
+    printf 'def value():\n    return 2\n' > "$source/example.py"
+    "${fixture_git[@]}" add example.py
+    "${fixture_git[@]}" commit -qm next
+    primary=$(git_read "$source" rev-parse HEAD)
+    git -c core.hooksPath=/dev/null clone -q --no-hardlinks --no-checkout "$source" "$older"
+    git -C "$older" -c core.hooksPath=/dev/null checkout -q --detach "$reference"
+else
+    source=$(realpath -e -- "$4")
+    older=$(realpath -e -- "$5")
+    if [[ "$mode" == graph ]]; then
+        cp -- "$6" "$out/public-freeze.json"
+        python3 "$lab/scripts/check-freeze.py" "$out/public-freeze.json" \
+            > "$out/freeze-checked.log" 2> "$out/freeze-checked.stderr" || {
+            cat "$out/freeze-checked.stderr" >&2
+            exit 2
+        }
+        read -r seconds total_seconds drift < "$out/freeze-checked.log"
+        deadline=$((SECONDS + total_seconds))
+    fi
+    reference=$(pin reference commit)
+    primary=$(pin primary commit)
+    if [[ "$mode" == graph && "$drift" == true ]]; then
+        git_read "$source" merge-base --is-ancestor "$reference" "$primary" \
+            2> "$out/drift-ancestry.stderr" || {
+            echo 'Drift requires the pinned reference to be an ancestor in local Git history.' >&2
+            exit 2
+        }
+    fi
+fi
+for slice in reference primary; do
+    checkout=$source
+    if [[ "$slice" == reference ]]; then checkout=$older; fi
+    [[ "$checkout" != "$HOME" && "$checkout" != / && "$checkout" != "$lab" ]]
+    [[ -d "$checkout/.git" && ! -L "$checkout/.git" ]]
+    [[ ! -e "$checkout/.git/objects/info/alternates" ]]
+    commit=${!slice}
+    [[ "$(git_read "$checkout" rev-parse HEAD)" == "$commit" ]]
+    [[ -z "$(git_read "$checkout" status --porcelain --untracked-files=all --ignored)" ]]
+    [[ "$(git_read "$checkout" rev-parse "$commit^{commit}")" == "$commit" ]]
+    tree=$(git_read "$checkout" rev-parse "$commit^{tree}")
+    if [[ "$mode" != smoke ]]; then
+        [[ "$tree" == "$(pin "$slice" tree)" ]]
+    fi
+    printf '%s %s\n' "$commit" "$tree" > "$out/$slice.identity"
+    git_read "$checkout" ls-tree -rlz "$commit" > "$out/$slice.files.z"
+done
+# Both checkouts use the same path inside the sandbox for SDVG repository identity.
+base_box=("${box[@]}")
+box+=(--ro-bind "$source" /saleor)
+check_readonly() {
+    invoke "$1" /usr/bin/python3 -c 'import os
+for path in ("/saleor", "/saleor/.git"):
+    flags = os.statvfs(path).f_flag
+    print(path, flags)
+    assert flags & os.ST_RDONLY, path
+'
+}
+check_readonly readonly-primary
+if [[ "$mode" == snapshot ]]; then
+    rc=0
+    invoke saleor-snapshot "${cli[@]}" analyze --repo /saleor --expect-commit "$primary" || rc=$?
+    [[ "$rc" == 0 || "$rc" == 4 ]]
+    python3 - "$out/saleor-snapshot.stdout" "$primary" "$(pin primary tree)" <<'PY_SNAPSHOT'
+import json, sys
+data = json.load(open(sys.argv[1]))["data"]["repository"]
+assert data["commit_oid"] == sys.argv[2] and data["tree_oid"] == sys.argv[3]
+assert data["worktree_state"] == "clean"
+PY_SNAPSHOT
+    exit 0
+fi
+graph() {
+    local name=$1
+    shift
+    local rc=0
+    invoke "$name" "${cli[@]}" graph "$@" || rc=$?
+    # SDVG reports partial coverage with a non-zero exit. Keep the raw envelope.
+    [[ "$rc" == 0 || "$rc" == 4 ]] && python3 -m json.tool "$out/$name.stdout" >/dev/null
+}
+graph_id() {
+    python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["data"]["version"]["graph_id"])' "$out/$1.stdout"
+}
+build() {
+    graph "$1" build --repo /saleor --store "/out/$2" --ref snapshot --expect-commit "$3"
+}
+for trial in a b; do
+    build "build-primary-$trial" "primary-$trial" "$primary"
+    graph "load-primary-$trial" load --store "/out/primary-$trial" --version "$(graph_id "build-primary-$trial")"
+done
+python3 "$lab/scripts/compare.py" "$out/load-primary-a.stdout" "$out/load-primary-b.stdout" \
+    > "$out/repeatability-structural.json"
+if [[ "$drift" == true ]]; then
+    box=("${base_box[@]}" --ro-bind "$older" /saleor)
+    check_readonly readonly-reference
+    build build-reference drift "$reference"
+    box=("${base_box[@]}" --ro-bind "$source" /saleor)
+    graph update-primary update --repo /saleor --store /out/drift --ref snapshot \
+        --expect-commit "$primary" --from "$(graph_id build-reference)"
+    graph load-updated load --store /out/drift --version "$(graph_id update-primary)"
+    python3 "$lab/scripts/compare.py" "$out/load-primary-a.stdout" "$out/load-updated.stdout" \
+        > "$out/freshness-structural.json"
+    graph query-drift query --repo /saleor --store /out/drift \
+        --from "$(graph_id build-reference)" --to "$(graph_id update-primary)"
+fi
+du -sb "$out/work" > "$out/work.bytes"

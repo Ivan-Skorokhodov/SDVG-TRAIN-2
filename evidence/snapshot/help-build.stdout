@@ -1,0 +1,19 @@
+usage: sdvg graph build [-h] --repo REPO [--store STORE] [--ref REF]
+                        [--components COMPONENTS]
+                        [--requirements REQUIREMENTS] [--mappings MAPPINGS]
+                        [--expect-commit EXPECT_COMMIT]
+                        [--trust-store TRUST_STORE] [--replace-ref]
+                        [--output OUTPUT]
+
+options:
+  -h, --help            show this help message and exit
+  --repo REPO
+  --store STORE
+  --ref REF
+  --components COMPONENTS
+  --requirements REQUIREMENTS
+  --mappings MAPPINGS
+  --expect-commit EXPECT_COMMIT
+  --trust-store TRUST_STORE
+  --replace-ref
+  --output OUTPUT

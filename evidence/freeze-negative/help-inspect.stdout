@@ -1,0 +1,18 @@
+usage: sdvg graph inspect [-h] [--store STORE] [--repo REPO] [--ref REF]
+                          [--version VERSION] [--kind KIND]
+                          [--relation RELATION] [--path PATH]
+                          [--max-nodes MAX_NODES] [--max-edges MAX_EDGES]
+                          [--output OUTPUT]
+
+options:
+  -h, --help            show this help message and exit
+  --store STORE
+  --repo REPO
+  --ref REF
+  --version VERSION
+  --kind KIND
+  --relation RELATION
+  --path PATH
+  --max-nodes MAX_NODES
+  --max-edges MAX_EDGES
+  --output OUTPUT

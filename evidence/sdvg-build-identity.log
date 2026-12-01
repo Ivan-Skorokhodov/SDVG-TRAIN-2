@@ -1,0 +1,8 @@
+2026-12-01T06:57:23Z
+81f32bc881fb202eccca82f9182756c19006e79c a9851c9ad7b254d4e6deb0fa204f8f7bae172726
+a40938ad45520d6439326209cd8dd8a76e60b562cf995dd747262028f32e6ef2  ../saleor-sdvg-engine/uv.lock
+52f87065e8d9bd12ee6177263fe95c9f2379a8c78844a4398de2ac3c254a24c3  ../saleor-sdvg-wheels/sdvg-0.7.1-py3-none-any.whl
+Python 3.14.4
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.prefix, expected /home/skor/saleor-sdvg-venv, got /home/skor/saleor-sdvg-lab/../saleor-sdvg-venv
+<frozen site>:107: RuntimeWarning: Unexpected value in sys.exec_prefix, expected /home/skor/saleor-sdvg-venv, got /home/skor/saleor-sdvg-lab/../saleor-sdvg-venv
+No broken requirements found.
